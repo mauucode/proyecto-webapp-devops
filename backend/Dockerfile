@@ -1,5 +1,5 @@
 # Usa una imagen ligera de Node.js
-FROM node:18-alpine
+FROM node:20-alpine
 
 # Directorio de trabajo dentro del contenedor
 WORKDIR /app
