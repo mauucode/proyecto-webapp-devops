@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # 1. Base de Datos
+  mongodb:
+    image: mongo:6.0
+    container_name: auditoria_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # 2. Backend (API)
+  backend:
+    build: ./backend
+    container_name: auditoria_backend
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/auditoria_db
+    depends_on:
+      - mongodb
+    volumes:
+      - ./backend/logs:/app/logs  # Mapeo de volumen para guardar los logs físicos
+
+  # 3. Frontend (React/Vite)
+  frontend:
+    build: ./frontend
+    container_name: auditoria_frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:5000/api/eventos
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
