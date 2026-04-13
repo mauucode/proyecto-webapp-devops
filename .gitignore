@@ -1,0 +1,18 @@
+# Dependencias de Node
+node_modules/
+
+# Logs generados por el sistema
+logs/
+*.log
+
+# Entornos y variables
+.env
+.env.local
+
+# Builds del Frontend (Vite)
+dist/
+build/
+
+# Archivos del sistema operativo 
+.DS_Store
+Thumbs.db
