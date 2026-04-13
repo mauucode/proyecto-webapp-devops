@@ -1,0 +1,56 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Infraestructura para WebApp DevOps: EC2 y S3'
+
+Parameters:
+  NombreLlave:
+    Description: Nombre del par de claves (Key Pair) para conectarte por SSH (vockey)
+    Type: AWS::EC2::KeyPair::KeyName
+
+Resources:
+  # =========================================================
+  # ¿Cómo se deben configurar los Security Groups para permitir acceso a la aplicación?
+  # Para que la aplicación funcione y sea accesible, se deben configurar las siguientes reglas de entrada (Ingress):
+  # - Puerto 22:   Para permitir la conexión SSH y administrar la EC2.
+  # - Puerto 5000: Para permitir el tráfico hacia nuestro Backend (API Express).
+  # - Puerto 5173: Para permitir que los usuarios vean el Frontend (React/Vite).
+  # =========================================================
+  WebAppSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Permitir trafico para React, Node y SSH
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 5000
+          ToPort: 5000
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 5173
+          ToPort: 5173
+          CidrIp: 0.0.0.0/0
+
+  # Creacion de la instancia EC2
+  WebAppInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: t2.micro
+      ImageId: ami-0c101f26f147fa7fd # AMI de Amazon Linux 2023 en us-east-1
+      KeyName: !Ref NombreLlave
+      SecurityGroups:
+        - !Ref WebAppSecurityGroup
+      Tags:
+        - Key: Name
+          Value: Servidor-Bitacora-DevOps
+
+  # Creacion del Bucket S3 para almacenar los logs de la aplicación
+  LogsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      # Se usa el AccountId para garantizar que el nombre sea unico (mundial)
+      BucketName: !Sub 'bucket-auditoria-logs-${AWS::AccountId}'
+      Tags:
+        - Key: Proposito
+          Value: Almacenamiento de logs de la aplicacion
